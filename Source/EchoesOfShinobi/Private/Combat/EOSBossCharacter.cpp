@@ -67,18 +67,49 @@ void AEOSBossCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Runtime fallback if mesh was not bound in CDO
-	if (VisualStaticMeshComponent && !VisualStaticMeshComponent->GetStaticMesh())
+	// Runtime mesh binding for Zabuza Momochi (Boss Gameplay Proxy)
+	UStaticMesh* LoadedStaticMesh = Cast<UStaticMesh>(StaticLoadObject(UStaticMesh::StaticClass(), nullptr, TEXT("/Game/Characters/Bosses/Zabuza/Meshes/SK_Zabuza_Executioner")));
+	if (LoadedStaticMesh && VisualStaticMeshComponent)
 	{
-		UStaticMesh* LoadedMesh = Cast<UStaticMesh>(StaticLoadObject(UStaticMesh::StaticClass(), nullptr, TEXT("/Game/Characters/Bosses/Zabuza/Meshes/SK_Zabuza_Executioner")));
-		if (LoadedMesh)
+		VisualStaticMeshComponent->SetStaticMesh(LoadedStaticMesh);
+		VisualStaticMeshComponent->SetRelativeLocation(FVector(0.0f, 0.0f, -96.0f));
+		VisualStaticMeshComponent->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+		VisualStaticMeshComponent->SetVisibility(true);
+		VisualStaticMeshComponent->SetHiddenInGame(false);
+		VisualStaticMeshComponent->SetCastShadow(true);
+
+		UMaterialInterface* LoadedMat = Cast<UMaterialInterface>(StaticLoadObject(UMaterialInterface::StaticClass(), nullptr, TEXT("/Game/Characters/Enemies/Materials/MI_Enemy_Rogue")));
+		if (LoadedMat)
 		{
-			VisualStaticMeshComponent->SetStaticMesh(LoadedMesh);
+			VisualStaticMeshComponent->SetMaterial(0, LoadedMat);
+		}
+
+		if (GetMesh())
+		{
+			GetMesh()->SetVisibility(false);
+			GetMesh()->SetHiddenInGame(true);
+		}
+	}
+	else if (USkeletalMesh* LoadedSkelMesh = Cast<USkeletalMesh>(StaticLoadObject(USkeletalMesh::StaticClass(), nullptr, TEXT("/Game/Characters/Bosses/Zabuza/Meshes/SK_Zabuza_Executioner"))))
+	{
+		if (GetMesh())
+		{
+			GetMesh()->SetSkeletalMeshAsset(LoadedSkelMesh);
+			GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -96.0f));
+			GetMesh()->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+			GetMesh()->SetVisibility(true);
+			GetMesh()->SetHiddenInGame(false);
+			GetMesh()->SetCastShadow(true);
 			UMaterialInterface* LoadedMat = Cast<UMaterialInterface>(StaticLoadObject(UMaterialInterface::StaticClass(), nullptr, TEXT("/Game/Characters/Enemies/Materials/MI_Enemy_Rogue")));
 			if (LoadedMat)
 			{
-				VisualStaticMeshComponent->SetMaterial(0, LoadedMat);
+				GetMesh()->SetMaterial(0, LoadedMat);
 			}
+		}
+		if (VisualStaticMeshComponent)
+		{
+			VisualStaticMeshComponent->SetVisibility(false);
+			VisualStaticMeshComponent->SetHiddenInGame(true);
 		}
 	}
 
@@ -718,15 +749,15 @@ void AEOSBossCharacter::UpdateHUDState()
 	}
 	else if (EncounterState.CurrentPhase == 2)
 	{
-		PhaseLabel = TEXT("Demon of the Hidden Mist (Phase 2 - Hidden Mist)");
+		PhaseLabel = TEXT("Demon of the Hidden Mist [BOSS PROXY / GATE_P1_BLOCKED] (Phase 2)");
 	}
 	else if (EncounterState.CurrentPhase >= 3)
 	{
-		PhaseLabel = TEXT("Demon of the Hidden Mist (Phase 3 - Berserk)");
+		PhaseLabel = TEXT("Demon of the Hidden Mist [BOSS PROXY / GATE_P1_BLOCKED] (Phase 3)");
 	}
 	else
 	{
-		PhaseLabel = TEXT("Demon of the Hidden Mist (Phase 1)");
+		PhaseLabel = TEXT("Demon of the Hidden Mist [BOSS PROXY / GATE_P1_BLOCKED] (Phase 1)");
 	}
 
 	const float StaggerRatio = (EncounterState.StaggerState.StaggerThreshold > 0.0f)

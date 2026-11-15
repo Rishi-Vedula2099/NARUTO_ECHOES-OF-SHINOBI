@@ -3,6 +3,7 @@
 #include "../../Public/Ability/EOSAttributeSet.h"
 #include "../../Public/AI/EOSVillageNPC.h"
 #include "../../Public/Combat/EOSTrainingDummy.h"
+#include "../../Public/Combat/EOSMistScout.h"
 #include "Engine/Canvas.h"
 #include "CanvasItem.h"
 #include "Engine/Texture2D.h"
@@ -312,6 +313,9 @@ void AEOSShinobiHUD::DrawHUD()
 	{
 		DrawDialogueBox(ScreenW, ScreenH);
 	}
+
+	// 11. Overhead Enemy Minion Health Bars & Name Badges (Mist Scouts)
+	DrawOverheadEnemyHealthBars(ScreenW, ScreenH);
 }
 
 void AEOSShinobiHUD::DrawTargetBossBar(float ScreenW, float ScreenH)
@@ -1127,5 +1131,73 @@ void AEOSShinobiHUD::DrawDialogueBox(float ScreenW, float ScreenH)
 			ChoiceText = ChoiceText.Left(39) + TEXT("...");
 		}
 		DrawText(ChoiceText, FLinearColor::White, CX + 36.0f, ChoiceY + 8.0f);
+	}
+}
+
+void AEOSShinobiHUD::DrawOverheadEnemyHealthBars(float ScreenW, float ScreenH)
+{
+	UWorld* World = GetWorld();
+	if (!World || HUDOpacity <= 0.001f)
+	{
+		return;
+	}
+
+	for (TActorIterator<AEOSMistScout> It(World); It; ++It)
+	{
+		AEOSMistScout* Scout = *It;
+		if (!Scout || Scout->bIsDefeated || Scout->IsHidden())
+		{
+			continue;
+		}
+
+		// 105cm above capsule center = directly above head
+		const FVector WorldHeadLoc = Scout->GetActorLocation() + FVector(0.0f, 0.0f, 105.0f);
+		const FVector ScreenPos = Project(WorldHeadLoc);
+		if (ScreenPos.Z <= 0.0f)
+		{
+			continue; // Behind camera
+		}
+
+		const float SX = ScreenPos.X;
+		const float SY = ScreenPos.Y;
+		if (SX < -150.0f || SX > ScreenW + 150.0f || SY < -50.0f || SY > ScreenH + 50.0f)
+		{
+			continue;
+		}
+
+		const float BarW = (ScreenW >= 1600.0f) ? 220.0f : 160.0f;
+		const float BarH = 14.0f;
+		const float BarX = SX - (BarW * 0.5f);
+		const float BarY = SY;
+		const float SkewX = -6.0f;
+
+		// 1. Plaque background and name typography
+		const FString ScoutName = (Scout->GetScoutRole() == EEOSMistScoutRole::MeleeScout)
+			? TEXT("MIST SCOUT (MELEE)")
+			: TEXT("MIST SCOUT (RANGED)");
+
+		// Semi-translucent dark name plaque
+		DrawSlantedPanel(BarX - 4.0f, BarY - 22.0f, BarW + 8.0f, 18.0f, SkewX,
+			FLinearColor(0.02f, 0.04f, 0.08f, 0.88f * HUDOpacity),
+			FLinearColor(0.85f, 0.65f, 0.15f, 0.75f * HUDOpacity), 1.0f);
+
+		// Name drop shadow and text
+		DrawText(ScoutName, FLinearColor(0.01f, 0.01f, 0.02f, 0.95f * HUDOpacity), BarX + 6.0f, BarY - 20.0f, nullptr, 0.90f);
+		DrawText(ScoutName, FLinearColor(1.0f, 0.88f, 0.35f, HUDOpacity), BarX + 5.0f, BarY - 21.0f, nullptr, 0.90f);
+
+		// 2. Health Bar: Dark background + Scarlet/Cyan fill + Gold border
+		const float HealthPercent = Scout->GetHealthPercent();
+		const FLinearColor BgColor = FLinearColor(0.12f, 0.02f, 0.02f, 0.92f * HUDOpacity);
+		const FLinearColor BorderColor = FLinearColor(0.96f, 0.76f, 0.18f, 0.95f * HUDOpacity);
+		const FLinearColor FillColor = (Scout->GetScoutRole() == EEOSMistScoutRole::MeleeScout)
+			? FLinearColor(0.88f, 0.18f, 0.18f, HUDOpacity)
+			: FLinearColor(0.20f, 0.65f, 0.95f, HUDOpacity);
+
+		DrawSlantedBar(BarX, BarY, BarW, BarH, SkewX, HealthPercent, FillColor, FillColor, HealthPercent, BgColor, BorderColor);
+
+		// 3. HP Text inside bar
+		const FString HPText = FString::Printf(TEXT("%.0f / %.0f"), Scout->CurrentHealth, Scout->MaxHealth);
+		DrawText(HPText, FLinearColor(0.01f, 0.01f, 0.02f, 0.95f * HUDOpacity), BarX + (BarW * 0.5f) - 27.0f, BarY + 2.0f, nullptr, 0.80f);
+		DrawText(HPText, FLinearColor::White, BarX + (BarW * 0.5f) - 28.0f, BarY + 1.0f, nullptr, 0.80f);
 	}
 }

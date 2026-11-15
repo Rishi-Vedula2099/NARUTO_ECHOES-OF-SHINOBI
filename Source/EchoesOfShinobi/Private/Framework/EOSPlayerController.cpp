@@ -69,12 +69,16 @@ void AEOSPlayerController::BeginPlay()
 	// Ensure Hinata Hyuga NPC is stationed outside Ichiraku Ramen
 	if (UWorld* World = GetWorld())
 	{
+		const FVector HinataStationLoc(-380.0f, 480.0f, 100.0f);
+		const FRotator HinataStationRot(0.0f, 0.0f, 0.0f);
+
 		bool bHinataPresent = false;
 		for (TActorIterator<AEOSVillageNPC> It(World); It; ++It)
 		{
 			if ((*It)->NPCID == TEXT("NPC_HINATA_HYUGA"))
 			{
 				bHinataPresent = true;
+				(*It)->SetActorLocationAndRotation(HinataStationLoc, HinataStationRot);
 				break;
 			}
 		}
@@ -83,16 +87,14 @@ void AEOSPlayerController::BeginPlay()
 		{
 			FActorSpawnParameters SpawnParams;
 			SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			const FVector HinataLoc(-120.0f, 1150.0f, 100.0f);
-			const FRotator HinataRot(0.0f, -90.0f, 0.0f);
-			if (AEOSVillageNPC* HinataNPC = World->SpawnActor<AEOSVillageNPC>(HinataLoc, HinataRot, SpawnParams))
+			if (AEOSVillageNPC* HinataNPC = World->SpawnActor<AEOSVillageNPC>(HinataStationLoc, HinataStationRot, SpawnParams))
 			{
 				HinataNPC->NPCType = EEOSNPCType::NamedShinobi;
 				HinataNPC->NPCID = TEXT("NPC_HINATA_HYUGA");
 				HinataNPC->NPCName = FText::FromString(TEXT("Hinata Hyuga"));
 				HinataNPC->DialogueText = FText::FromString(TEXT("N-Naruto-kun... please be careful. Zabuza of the Hidden Mist has been sighted in the outskirts."));
 				HinataNPC->ApplyNPCTypeVisuals();
-				UE_LOG(LogEOSCore, Log, TEXT("[NPC] Spawned Hinata Hyuga NPC at Ichiraku Ramen: %s"), *HinataLoc.ToString());
+				UE_LOG(LogEOSCore, Log, TEXT("[NPC] Spawned Hinata Hyuga NPC at Ichiraku Ramen: %s"), *HinataStationLoc.ToString());
 			}
 		}
 
@@ -291,6 +293,88 @@ void AEOSPlayerController::EnsureSouthernBackdropAndAtmosphere()
 			}
 
 			UE_LOG(LogEOSCore, Log, TEXT("[ATMOSPHERE] Spawned Konoha Southern Boundary Backdrop: Ground extension (120x60m) and 24 Cedar Trees behind Frontier Gate."));
+		}
+	}
+
+	// 6. Ensure existing Hokage Faces Monument in the level is visible, correctly rotated to face south down the avenue, and correctly textured
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		TInlineComponentArray<UStaticMeshComponent*> MeshComps;
+		It->GetComponents<UStaticMeshComponent>(MeshComps);
+		for (UStaticMeshComponent* SMC : MeshComps)
+		{
+			if (SMC && SMC->GetStaticMesh())
+			{
+				UStaticMesh* SM = SMC->GetStaticMesh();
+				if (SM->GetName().Contains(TEXT("HokageFaces")) || SM->GetPathName().Contains(TEXT("HokageFaces")) || It->GetName().Contains(TEXT("HokageFaces")))
+				{
+					if (USceneComponent* Root = It->GetRootComponent())
+					{
+						Root->SetMobility(EComponentMobility::Movable);
+					}
+					SMC->SetMobility(EComponentMobility::Movable);
+					It->SetActorHiddenInGame(false);
+					It->SetActorLocation(FVector(0.0f, 4400.0f, 400.0f));
+					It->SetActorRotation(FRotator(0.0f, 0.0f, 0.0f));
+					It->SetActorScale3D(FVector(1.4f, 1.4f, 1.4f));
+					SMC->SetVisibility(true);
+					SMC->SetHiddenInGame(false);
+					UMaterialInterface* HokageMat = Cast<UMaterialInterface>(StaticLoadObject(UMaterialInterface::StaticClass(), nullptr, TEXT("/Game/Environment/Konoha/Landmarks/Materials/MI_HokageRock")));
+					if (HokageMat)
+					{
+						SMC->SetMaterial(0, HokageMat);
+					}
+					UE_LOG(LogEOSCore, Log, TEXT("[VISTA] Confirmed Hokage Faces Monument %s (%s) active at %s facing 0.0."), *It->GetName(), *SM->GetName(), *It->GetActorLocation().ToString());
+				}
+			}
+		}
+	}
+
+	// 8. Eliminate placeholder orange cylinder Hokage Mansion to prevent avenue, arena, and gate occlusion
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		TInlineComponentArray<UStaticMeshComponent*> MeshComps;
+		It->GetComponents<UStaticMeshComponent>(MeshComps);
+		for (UStaticMeshComponent* SMC : MeshComps)
+		{
+			if (SMC)
+			{
+				UStaticMesh* SM = SMC->GetStaticMesh();
+				UMaterialInterface* Mat = SMC->GetMaterial(0);
+				const bool bMeshMatch = SM && (SM->GetName().Contains(TEXT("HokageMansion")) || SM->GetPathName().Contains(TEXT("HokageMansion")));
+				const bool bMatMatch = Mat && (Mat->GetName().Contains(TEXT("HokageMansion")) || Mat->GetPathName().Contains(TEXT("HokageMansion")));
+				const bool bActorMatch = It->GetName().Contains(TEXT("HokageMansion"));
+				if (bMeshMatch || bMatMatch || bActorMatch)
+				{
+					if (USceneComponent* Root = It->GetRootComponent())
+					{
+						Root->SetMobility(EComponentMobility::Movable);
+					}
+					SMC->SetMobility(EComponentMobility::Movable);
+					It->SetActorHiddenInGame(true);
+					It->SetActorEnableCollision(false);
+					It->SetActorLocation(FVector(5000.0f, 5000.0f, -5000.0f));
+					SMC->SetVisibility(false);
+					SMC->SetHiddenInGame(true);
+					UE_LOG(LogEOSCore, Log, TEXT("[ATMOSPHERE] Eliminated orange cylinder Hokage Mansion actor %s (Set Hidden + Relocated to void)."), *It->GetName());
+				}
+			}
+		}
+
+		// Diagnostics: log actors in gauntlet and arena area
+		const FVector Loc = It->GetActorLocation();
+		if (Loc.Y > 1500.0f && Loc.Y < 3500.0f && Loc.X < 200.0f)
+		{
+			for (UStaticMeshComponent* SMC : MeshComps)
+			{
+				if (SMC && SMC->GetStaticMesh())
+				{
+					UE_LOG(LogEOSCore, Log, TEXT("[ARENA_ACTOR] %s at %s, Scale=%s, Mesh=%s, Mat=%s"),
+						*It->GetName(), *Loc.ToString(), *It->GetActorScale3D().ToString(),
+						*SMC->GetStaticMesh()->GetName(),
+						SMC->GetMaterial(0) ? *SMC->GetMaterial(0)->GetName() : TEXT("None"));
+				}
+			}
 		}
 	}
 }
@@ -1617,15 +1701,21 @@ void AEOSPlayerController::ExecuteSprint02Stage1()
 		return;
 	}
 
-	// Align camera down central avenue toward Hokage Monument (~27% screen height composition, >=15% bottom clearance)
+	EnsureSouthernBackdropAndAtmosphere();
+
+	// Align camera down central avenue toward Hokage Monument (~28% screen height composition, >=15% bottom clearance)
 	ControlledPawn->SetActorLocation(FVector(0.0f, 260.0f, 100.0f));
-	SetControlRotation(FRotator(7.2f, 90.0f, 0.0f));
+	ControlledPawn->SetActorRotation(FRotator(0.0f, 90.0f, 0.0f));
+	SetControlRotation(FRotator(7.5f, 90.0f, 0.0f));
 	if (AEOSCharacterBase* Shinobi = Cast<AEOSCharacterBase>(ControlledPawn))
 	{
 		Shinobi->SetCameraMode(EEOSCameraMode::Exploration);
 		if (Shinobi->CameraBoom)
 		{
 			Shinobi->CameraBoom->bEnableCameraLag = false;
+			Shinobi->CameraBoom->bDoCollisionTest = true;
+			Shinobi->CameraBoom->TargetArmLength = 500.0f;
+			Shinobi->CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 35.0f);
 		}
 	}
 
@@ -1694,11 +1784,19 @@ void AEOSPlayerController::ExecuteSprint02Stage2()
 		return;
 	}
 
-	ControlledPawn->SetActorLocation(FVector(-280.0f, 320.0f, 100.0f));
-	SetControlRotation(FRotator(-8.0f, 145.0f, 0.0f));
+	ControlledPawn->SetActorLocation(FVector(-350.0f, 380.0f, 100.0f));
+	ControlledPawn->SetActorRotation(FRotator(0.0f, 120.0f, 0.0f));
+	SetControlRotation(FRotator(-4.0f, 120.0f, 0.0f));
 	if (AEOSCharacterBase* Shinobi = Cast<AEOSCharacterBase>(ControlledPawn))
 	{
 		Shinobi->SetCameraMode(EEOSCameraMode::Dialogue);
+		if (Shinobi->CameraBoom)
+		{
+			Shinobi->CameraBoom->bEnableCameraLag = false;
+			Shinobi->CameraBoom->bDoCollisionTest = false;
+			Shinobi->CameraBoom->TargetArmLength = 220.0f;
+			Shinobi->CameraBoom->SocketOffset = FVector(0.0f, 25.0f, 45.0f);
+		}
 	}
 
 	CurrentDialogueSpeakerID = TEXT("NPC_ICHIRAKU_TEUCHI");
@@ -1755,14 +1853,18 @@ void AEOSPlayerController::ExecuteSprint02Stage3()
 		bQuestActive ? TEXT("TRUE") : TEXT("FALSE"));
 
 	// Move player to North Gate Gauntlet boundary (Y >= 2300)
-	ControlledPawn->SetActorLocation(FVector(0.0f, 2300.0f, 100.0f));
-	SetControlRotation(FRotator(4.0f, 90.0f, 0.0f));
+	ControlledPawn->SetActorLocation(FVector(0.0f, 2350.0f, 100.0f));
+	ControlledPawn->SetActorRotation(FRotator(0.0f, 90.0f, 0.0f));
+	SetControlRotation(FRotator(-3.0f, 90.0f, 0.0f));
 	if (AEOSCharacterBase* Shinobi = Cast<AEOSCharacterBase>(ControlledPawn))
 	{
 		Shinobi->SetCameraMode(EEOSCameraMode::Combat);
 		if (Shinobi->CameraBoom)
 		{
 			Shinobi->CameraBoom->bEnableCameraLag = false;
+			Shinobi->CameraBoom->bDoCollisionTest = false;
+			Shinobi->CameraBoom->TargetArmLength = 480.0f;
+			Shinobi->CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 55.0f);
 		}
 	}
 
@@ -1775,7 +1877,7 @@ void AEOSPlayerController::ExecuteSprint02Stage3()
 
 		AEOSMistScout* Scout1 = Stage3World->SpawnActor<AEOSMistScout>(
 			AEOSMistScout::StaticClass(),
-			FVector(-120.0f, 2650.0f, 100.0f),
+			FVector(-130.0f, 2680.0f, 100.0f),
 			FRotator(0.0f, -90.0f, 0.0f),
 			SpawnParams
 		);
@@ -1787,7 +1889,7 @@ void AEOSPlayerController::ExecuteSprint02Stage3()
 
 		AEOSMistScout* Scout2 = Stage3World->SpawnActor<AEOSMistScout>(
 			AEOSMistScout::StaticClass(),
-			FVector(120.0f, 2650.0f, 100.0f),
+			FVector(130.0f, 2680.0f, 100.0f),
 			FRotator(0.0f, -90.0f, 0.0f),
 			SpawnParams
 		);
@@ -2042,12 +2144,16 @@ void AEOSPlayerController::ExecuteSprint02Stage6()
 	AEOSCharacterBase* ShinobiChar = Cast<AEOSCharacterBase>(GetPawn());
 	if (ShinobiChar)
 	{
-		ShinobiChar->SetActorLocation(FVector(-80.0f, 2800.0f, 100.0f));
-		SetControlRotation(FRotator(-8.0f, 75.0f, 0.0f));
+		ShinobiChar->SetActorLocation(FVector(100.0f, 2900.0f, 100.0f));
+		ShinobiChar->SetActorRotation(FRotator(0.0f, 105.0f, 0.0f));
+		SetControlRotation(FRotator(-2.0f, 105.0f, 0.0f));
 		ShinobiChar->SetCameraMode(EEOSCameraMode::Boss);
 		if (ShinobiChar->CameraBoom)
 		{
 			ShinobiChar->CameraBoom->bEnableCameraLag = false;
+			ShinobiChar->CameraBoom->bDoCollisionTest = false;
+			ShinobiChar->CameraBoom->TargetArmLength = 360.0f;
+			ShinobiChar->CameraBoom->SocketOffset = FVector(0.0f, 75.0f, 45.0f);
 		}
 	}
 
@@ -2057,7 +2163,7 @@ void AEOSPlayerController::ExecuteSprint02Stage6()
 	AEOSBossCharacter* ZabuzaRematch = nullptr;
 	if (BossSys)
 	{
-		ZabuzaRematch = BossSys->StartEncounter(TEXT("BOSS_ZABUZA"), FVector(40.0f, 3120.0f, 100.0f), FRotator(0.0f, -90.0f, 0.0f));
+		ZabuzaRematch = BossSys->StartEncounter(TEXT("BOSS_ZABUZA"), FVector(-50.0f, 3180.0f, 100.0f), FRotator(0.0f, -75.0f, 0.0f));
 	}
 
 	if (!ZabuzaRematch)
@@ -2071,8 +2177,8 @@ void AEOSPlayerController::ExecuteSprint02Stage6()
 
 	if (ZabuzaRematch)
 	{
-		ZabuzaRematch->SetActorLocation(FVector(40.0f, 3120.0f, 100.0f));
-		ZabuzaRematch->SetActorRotation(FRotator(0.0f, -90.0f, 0.0f));
+		ZabuzaRematch->SetActorLocation(FVector(-50.0f, 3180.0f, 100.0f));
+		ZabuzaRematch->SetActorRotation(FRotator(0.0f, -75.0f, 0.0f));
 
 		// 1. Legal Entrance Activation: Inactive -> Entrance
 		ZabuzaRematch->TriggerEntrance();
@@ -2222,16 +2328,34 @@ void AEOSPlayerController::ExecuteSprint02Stage7()
 		ShinobiHUD->ClearTargetBossInfo();
 	}
 
-	const FVector HinataLoc(60.0f, 1060.0f, 100.0f);
-	const FVector PlayerTurnInLoc(-50.0f, 880.0f, 100.0f);
+	const FVector HinataLoc(-15.0f, 1580.0f, 100.0f);
+	const FVector PlayerTurnInLoc(35.0f, 1400.0f, 100.0f);
 
+	bool bFoundHinata = false;
 	for (TActorIterator<AEOSVillageNPC> It(GetWorld()); It; ++It)
 	{
-		if ((*It)->NPCID == TEXT("NPC_HINATA_HYUGA"))
+		if ((*It)->NPCID == TEXT("NPC_HINATA_HYUGA") || (*It)->NPCType == EEOSNPCType::NamedShinobi || (*It)->NPCName.ToString().Contains(TEXT("Hinata")))
 		{
 			(*It)->SetActorLocation(HinataLoc);
-			(*It)->SetActorRotation(FRotator(0.0f, -145.0f, 0.0f));
+			(*It)->SetActorRotation(FRotator(0.0f, -90.0f, 0.0f));
+			bFoundHinata = true;
+			UE_LOG(LogEOSCore, Log, TEXT("[STAGE7] Moved Hinata NPC to %s facing -90.0."), *HinataLoc.ToString());
 			break;
+		}
+	}
+
+	if (!bFoundHinata)
+	{
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		if (AEOSVillageNPC* HinataNPC = GetWorld()->SpawnActor<AEOSVillageNPC>(HinataLoc, FRotator(0.0f, -90.0f, 0.0f), SpawnParams))
+		{
+			HinataNPC->NPCType = EEOSNPCType::NamedShinobi;
+			HinataNPC->NPCID = TEXT("NPC_HINATA_HYUGA");
+			HinataNPC->NPCName = FText::FromString(TEXT("Hinata Hyuga"));
+			HinataNPC->DialogueText = FText::FromString(TEXT("N-Naruto-kun! You secured the outskirts and defeated Zabuza! The Hokage has granted you the mission bounty!"));
+			HinataNPC->ApplyNPCTypeVisuals();
+			UE_LOG(LogEOSCore, Log, TEXT("[STAGE7] Spawned fresh Hinata NPC at %s facing -90.0."), *HinataLoc.ToString());
 		}
 	}
 
@@ -2239,15 +2363,17 @@ void AEOSPlayerController::ExecuteSprint02Stage7()
 	if (ControlledPawn)
 	{
 		ControlledPawn->SetActorLocation(PlayerTurnInLoc);
-		SetControlRotation(FRotator(5.0f, 72.0f, 0.0f));
+		ControlledPawn->SetActorRotation(FRotator(0.0f, 90.0f, 0.0f));
+		SetControlRotation(FRotator(4.5f, 90.0f, 0.0f));
 		if (AEOSCharacterBase* Shinobi = Cast<AEOSCharacterBase>(ControlledPawn))
 		{
 			Shinobi->SetCameraMode(EEOSCameraMode::Dialogue);
 			if (Shinobi->CameraBoom)
 			{
 				Shinobi->CameraBoom->bEnableCameraLag = false;
-				Shinobi->CameraBoom->TargetArmLength = 360.0f;
-				Shinobi->CameraBoom->SocketOffset = FVector(0.0f, -30.0f, 60.0f);
+				Shinobi->CameraBoom->bDoCollisionTest = false;
+				Shinobi->CameraBoom->TargetArmLength = 180.0f;
+				Shinobi->CameraBoom->SocketOffset = FVector(0.0f, 45.0f, 38.0f);
 			}
 		}
 	}

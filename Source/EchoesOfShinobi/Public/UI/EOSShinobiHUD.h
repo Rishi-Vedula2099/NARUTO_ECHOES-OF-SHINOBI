@@ -147,6 +147,7 @@ protected:
 	void DrawContextualInteractionPrompt(float ScreenW, float ScreenH, AEOSCharacterBase* Shinobi);
 	void DrawJutsuBanner(float ScreenW, float ScreenH);
 	void DrawDialogueBox(float ScreenW, float ScreenH);
+	void DrawOverheadEnemyHealthBars(float ScreenW, float ScreenH);
 
 	// Player Ghost Health Lerp
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "EOS|UI")

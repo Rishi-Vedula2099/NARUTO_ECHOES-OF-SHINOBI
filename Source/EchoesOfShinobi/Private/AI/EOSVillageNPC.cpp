@@ -81,7 +81,7 @@ void AEOSVillageNPC::ApplyNPCTypeVisuals()
 			DialogueText = FText::FromString("N-Naruto-kun... please be careful. Zabuza of the Hidden Mist has been sighted in the outskirts.");
 		}
 		MeshPath = TEXT("/Game/Characters/Hinata/Meshes/SK_Hinata_Genin");
-		MatPath = TEXT("/Game/Characters/Naruto/Materials/MI_Naruto_Tracksuit");
+		MatPath = TEXT("/Game/Characters/Naruto/Materials/MI_Naruto_Collar");
 		break;
 	case EEOSNPCType::Villager:
 	default:
@@ -109,11 +109,18 @@ void AEOSVillageNPC::ApplyNPCTypeVisuals()
 		NPCVisualMeshComp->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, -90.0f), FRotator(0.0f, -90.0f, 0.0f));
 		NPCVisualMeshComp->SetCastShadow(true);
 		NPCVisualMeshComp->SetVisibility(true);
+		NPCVisualMeshComp->SetHiddenInGame(false);
 
 		UMaterialInterface* LoadedMat = LoadObject<UMaterialInterface>(nullptr, *MatPath);
 		if (LoadedMat)
 		{
 			NPCVisualMeshComp->SetMaterial(0, LoadedMat);
+		}
+
+		if (GetMesh())
+		{
+			GetMesh()->SetVisibility(false);
+			GetMesh()->SetHiddenInGame(true);
 		}
 	}
 	// 2. Fall back to Skeletal Mesh assignment on Character GetMesh() (e.g. SK_Hinata_Genin)
@@ -124,11 +131,19 @@ void AEOSVillageNPC::ApplyNPCTypeVisuals()
 			GetMesh()->SetSkeletalMeshAsset(LoadedSkelMesh);
 			GetMesh()->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, -90.0f), FRotator(0.0f, -90.0f, 0.0f));
 			GetMesh()->SetVisibility(true);
+			GetMesh()->SetHiddenInGame(false);
 			GetMesh()->SetCastShadow(true);
+
+			UMaterialInterface* LoadedMat = LoadObject<UMaterialInterface>(nullptr, *MatPath);
+			if (LoadedMat)
+			{
+				GetMesh()->SetMaterial(0, LoadedMat);
+			}
 		}
 		if (NPCVisualMeshComp)
 		{
 			NPCVisualMeshComp->SetVisibility(false);
+			NPCVisualMeshComp->SetHiddenInGame(true);
 		}
 	}
 }
