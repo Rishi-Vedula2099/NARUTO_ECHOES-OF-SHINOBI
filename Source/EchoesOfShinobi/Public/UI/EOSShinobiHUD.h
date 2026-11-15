@@ -130,9 +130,16 @@ public:
 	float GetTargetHealthPercent() const { return ActiveTargetHealthPercent; }
 
 protected:
+	// Advanced Anime Geometric Primitives & Panels
+	void DrawSlantedQuad(float X, float Y, float W, float H, float SkewX, const FLinearColor& Color);
+	void DrawSlantedPanel(float X, float Y, float W, float H, float SkewX, const FLinearColor& BgColor, const FLinearColor& BorderColor, float BorderThickness = 1.5f);
+	void DrawSlantedBar(float X, float Y, float W, float H, float SkewX, float Percent, const FLinearColor& FillColor, const FLinearColor& GhostColor, float GhostPercent, const FLinearColor& BgColor, const FLinearColor& BorderColor);
+	void DrawAnimeCircle(float CenterX, float CenterY, float Radius, const FLinearColor& FillColor, const FLinearColor& BorderColor, float BorderThickness = 2.0f, int32 Sides = 32);
+
 	void DrawHealthAndChakraBars(float ScreenW, float ScreenH, AEOSCharacterBase* Shinobi);
 	void DrawJutsuAndUltimateSlots(float ScreenW, float ScreenH, AEOSCharacterBase* Shinobi);
 	void DrawSquadSelectionSlots(float ScreenW, float ScreenH, AEOSCharacterBase* Shinobi);
+	void DrawNinjaToolSlots(float ScreenW, float ScreenH);
 	void DrawTargetBossBar(float ScreenW, float ScreenH);
 	void DrawComboDisplay(float ScreenW, float ScreenH);
 	void DrawDataDrivenMinimap(float ScreenW, float ScreenH, AEOSCharacterBase* Shinobi);
@@ -140,6 +147,30 @@ protected:
 	void DrawContextualInteractionPrompt(float ScreenW, float ScreenH, AEOSCharacterBase* Shinobi);
 	void DrawJutsuBanner(float ScreenW, float ScreenH);
 	void DrawDialogueBox(float ScreenW, float ScreenH);
+
+	// Player Ghost Health Lerp
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "EOS|UI")
+	float GhostPlayerHealthPercent = 1.0f;
+
+	// Portrait & Emblem Textures
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture2D> NarutoFaceTexture;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture2D> NarutoEmblemTexture;
+
+	// Ninja Tool Inventory Quantities
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "EOS|UI|Tools")
+	int32 ToolCount_Kunai = 25;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "EOS|UI|Tools")
+	int32 ToolCount_PaperBomb = 5;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "EOS|UI|Tools")
+	int32 ToolCount_ChakraPill = 3;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "EOS|UI|Tools")
+	int32 ToolCount_Ramen = 2;
 
 	// Dialogue State
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "EOS|UI|Dialogue")
