@@ -111,8 +111,10 @@ protected:
 
 	// Sprint 02 / 03 Multi-Stage Execution Steps (Clean UObject Member Function Delegates)
 	void ExecuteSprint02Stage1();
+	void ExecuteSprint02Stage1Capture();
 	void ExecuteSprint02Stage2();
 	void ExecuteSprint02Stage3();
+	void ExecuteSprint02Stage3Capture();
 	void ExecuteSprint02Stage4();
 	void ExecuteSprint02Stage4Capture();
 	void ExecuteSprint02Stage5();

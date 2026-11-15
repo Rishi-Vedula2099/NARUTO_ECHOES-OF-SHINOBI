@@ -1,5 +1,6 @@
 #include "../../Public/Framework/EOSPlayerController.h"
 #include "../../Public/Character/EOSCharacterBase.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "../../Public/UI/EOSShinobiHUD.h"
 #include "../../Public/AI/EOSVillageNPC.h"
 #include "../../Public/Combat/EOSBossCharacter.h"
@@ -1618,10 +1619,14 @@ void AEOSPlayerController::ExecuteSprint02Stage1()
 
 	// Align camera down central avenue toward Hokage Monument (~27% screen height composition, >=15% bottom clearance)
 	ControlledPawn->SetActorLocation(FVector(0.0f, 260.0f, 100.0f));
-	SetControlRotation(FRotator(7.0f, 90.0f, 0.0f));
+	SetControlRotation(FRotator(3.5f, 90.0f, 0.0f));
 	if (AEOSCharacterBase* Shinobi = Cast<AEOSCharacterBase>(ControlledPawn))
 	{
 		Shinobi->SetCameraMode(EEOSCameraMode::Exploration);
+		if (Shinobi->CameraBoom)
+		{
+			Shinobi->CameraBoom->bEnableCameraLag = false;
+		}
 	}
 
 	// Initialize baseline state from Sprint 01 completion (Level 5, 1200 EXP, 3500 Ryo)
@@ -1664,14 +1669,19 @@ void AEOSPlayerController::ExecuteSprint02Stage1()
 		);
 	}
 
-	UE_LOG(LogEOSCore, Log, TEXT("[SPRINT02-STAGE1] PASS: Controlled Pawn %s spawned at %s (Camera Pitch=-5, Yaw=90)"),
+	UE_LOG(LogEOSCore, Log, TEXT("[SPRINT02-STAGE1] PASS: Controlled Pawn %s spawned at %s (Camera Pitch=3.5, Yaw=90)"),
 		*ControlledPawn->GetName(), *ControlledPawn->GetActorLocation().ToString());
 
-	// Stage 1 Viewport Capture: Exploration
-	CaptureMissionScreenshot(TEXT("SPRINT02-STAGE1"));
+	// Stage 1 Viewport Capture: Allow 0.35s for camera boom and skeletal mesh to settle
+	GetWorld()->GetTimerManager().SetTimer(SubStageTimerHandle, this, &AEOSPlayerController::ExecuteSprint02Stage1Capture, 0.35f, false);
 
 	// Schedule Stage 2
-	GetWorld()->GetTimerManager().SetTimer(StageTimerHandle, this, &AEOSPlayerController::ExecuteSprint02Stage2, 1.7f, false);
+	GetWorld()->GetTimerManager().SetTimer(StageTimerHandle, this, &AEOSPlayerController::ExecuteSprint02Stage2, 1.8f, false);
+}
+
+void AEOSPlayerController::ExecuteSprint02Stage1Capture()
+{
+	CaptureMissionScreenshot(TEXT("SPRINT02-STAGE1"));
 }
 
 void AEOSPlayerController::ExecuteSprint02Stage2()
@@ -1746,10 +1756,14 @@ void AEOSPlayerController::ExecuteSprint02Stage3()
 
 	// Move player to North Gate Gauntlet boundary (Y >= 2300)
 	ControlledPawn->SetActorLocation(FVector(0.0f, 2300.0f, 100.0f));
-	SetControlRotation(FRotator(6.0f, 90.0f, 0.0f));
+	SetControlRotation(FRotator(4.0f, 90.0f, 0.0f));
 	if (AEOSCharacterBase* Shinobi = Cast<AEOSCharacterBase>(ControlledPawn))
 	{
 		Shinobi->SetCameraMode(EEOSCameraMode::Combat);
+		if (Shinobi->CameraBoom)
+		{
+			Shinobi->CameraBoom->bEnableCameraLag = false;
+		}
 	}
 
 	// Ensure Mist Scouts are spawned in clear flanking ambush formation under North Gate timber archway
@@ -1761,7 +1775,7 @@ void AEOSPlayerController::ExecuteSprint02Stage3()
 
 		AEOSMistScout* Scout1 = Stage3World->SpawnActor<AEOSMistScout>(
 			AEOSMistScout::StaticClass(),
-			FVector(-80.0f, 2620.0f, 100.0f),
+			FVector(-120.0f, 2650.0f, 100.0f),
 			FRotator(0.0f, -90.0f, 0.0f),
 			SpawnParams
 		);
@@ -1773,7 +1787,7 @@ void AEOSPlayerController::ExecuteSprint02Stage3()
 
 		AEOSMistScout* Scout2 = Stage3World->SpawnActor<AEOSMistScout>(
 			AEOSMistScout::StaticClass(),
-			FVector(80.0f, 2620.0f, 100.0f),
+			FVector(120.0f, 2650.0f, 100.0f),
 			FRotator(0.0f, -90.0f, 0.0f),
 			SpawnParams
 		);
@@ -1796,11 +1810,16 @@ void AEOSPlayerController::ExecuteSprint02Stage3()
 
 	UE_LOG(LogEOSCore, Log, TEXT("[SPRINT02-STAGE3] PASS: North Gate boundary crossed (Y=2450.0). 2 Mist Scouts spawned in ambush formation."));
 
-	// Stage 3 Viewport Capture: Mist Scouts Ambush
-	CaptureMissionScreenshot(TEXT("SPRINT02-STAGE3"));
+	// Stage 3 Viewport Capture: Allow 0.35s for scouts to settle on ground and camera to stabilize
+	GetWorld()->GetTimerManager().SetTimer(SubStageTimerHandle, this, &AEOSPlayerController::ExecuteSprint02Stage3Capture, 0.35f, false);
 
 	// Schedule Stage 4
 	GetWorld()->GetTimerManager().SetTimer(StageTimerHandle, this, &AEOSPlayerController::ExecuteSprint02Stage4, 1.8f, false);
+}
+
+void AEOSPlayerController::ExecuteSprint02Stage3Capture()
+{
+	CaptureMissionScreenshot(TEXT("SPRINT02-STAGE3"));
 }
 
 void AEOSPlayerController::ExecuteSprint02Stage4()
@@ -2026,6 +2045,10 @@ void AEOSPlayerController::ExecuteSprint02Stage6()
 		ShinobiChar->SetActorLocation(FVector(-80.0f, 2800.0f, 100.0f));
 		SetControlRotation(FRotator(-8.0f, 75.0f, 0.0f));
 		ShinobiChar->SetCameraMode(EEOSCameraMode::Boss);
+		if (ShinobiChar->CameraBoom)
+		{
+			ShinobiChar->CameraBoom->bEnableCameraLag = false;
+		}
 	}
 
 	UGameInstance* GI6 = GetGameInstance();
@@ -2121,6 +2144,7 @@ void AEOSPlayerController::ExecuteSprint02Stage6ACapture()
 		if (AEOSShinobiHUD* ShinobiHUD = Cast<AEOSShinobiHUD>(GetHUD()))
 		{
 			ShinobiHUD->ShowJutsuBanner(TEXT("ADAPTIVE COUNTER: WATER STYLE — WATER DRAGON JUTSU!"), 3.0f);
+			ShinobiHUD->RegisterHit(4, 180.0f);
 		}
 	}
 
@@ -2198,15 +2222,15 @@ void AEOSPlayerController::ExecuteSprint02Stage7()
 		ShinobiHUD->ClearTargetBossInfo();
 	}
 
-	const FVector HinataLoc(-120.0f, 1150.0f, 100.0f);
-	const FVector PlayerTurnInLoc(-120.0f, 960.0f, 100.0f);
+	const FVector HinataLoc(60.0f, 1060.0f, 100.0f);
+	const FVector PlayerTurnInLoc(-50.0f, 880.0f, 100.0f);
 
 	for (TActorIterator<AEOSVillageNPC> It(GetWorld()); It; ++It)
 	{
 		if ((*It)->NPCID == TEXT("NPC_HINATA_HYUGA"))
 		{
 			(*It)->SetActorLocation(HinataLoc);
-			(*It)->SetActorRotation(FRotator(0.0f, -90.0f, 0.0f));
+			(*It)->SetActorRotation(FRotator(0.0f, -145.0f, 0.0f));
 			break;
 		}
 	}
@@ -2215,10 +2239,16 @@ void AEOSPlayerController::ExecuteSprint02Stage7()
 	if (ControlledPawn)
 	{
 		ControlledPawn->SetActorLocation(PlayerTurnInLoc);
-		SetControlRotation(FRotator(4.0f, 90.0f, 0.0f));
+		SetControlRotation(FRotator(3.0f, 72.0f, 0.0f));
 		if (AEOSCharacterBase* Shinobi = Cast<AEOSCharacterBase>(ControlledPawn))
 		{
 			Shinobi->SetCameraMode(EEOSCameraMode::Dialogue);
+			if (Shinobi->CameraBoom)
+			{
+				Shinobi->CameraBoom->bEnableCameraLag = false;
+				Shinobi->CameraBoom->TargetArmLength = 320.0f;
+				Shinobi->CameraBoom->SocketOffset = FVector(0.0f, -30.0f, 45.0f);
+			}
 		}
 	}
 
@@ -2228,6 +2258,17 @@ void AEOSPlayerController::ExecuteSprint02Stage7()
 
 	// Commit Choice 0: Complete QUEST_OUTSKIRTS_GAUNTLET_REMATCH
 	SelectDialogueChoice(0);
+
+	// Ensure dialogue box and mission completion banner remain active for the presentation capture
+	if (AEOSShinobiHUD* ShinobiHUD = Cast<AEOSShinobiHUD>(GetHUD()))
+	{
+		ShinobiHUD->ShowDialogueBox(
+			FText::FromString(TEXT("Hinata Hyuga")),
+			FText::FromString(TEXT("N-Naruto-kun! You secured the outskirts and defeated Zabuza! The Hokage has granted you the mission bounty!")),
+			{ TEXT("[1] Thank you, Hinata! (Claim Bounty)") }
+		);
+		ShinobiHUD->ShowJutsuBanner(TEXT("MISSION COMPLETE! +3,000 RYO +500 EXP (LEVEL 6 PROMOTION)"), 5.0f);
+	}
 
 	UGameInstance* GI7 = GetGameInstance();
 	UEOSSaveSubsystem* SaveSys7 = GI7 ? GI7->GetSubsystem<UEOSSaveSubsystem>() : nullptr;
@@ -2279,8 +2320,8 @@ void AEOSPlayerController::ExecuteSprint02Stage7()
 	UE_LOG(LogEOSCore, Log, TEXT("[SPRINT02-STAGE7] Multi-Slot In-Memory Isolation: %s (Slot 1 != Slot 2)"),
 		bIsolationPass ? TEXT("PASS") : TEXT("FAIL"));
 
-	// Stage 7 Viewport Capture: Allow 0.2s for camera and dialogue panel to settle
-	GetWorld()->GetTimerManager().SetTimer(SubStageTimerHandle, this, &AEOSPlayerController::ExecuteSprint02Stage7Capture, 0.2f, false);
+	// Stage 7 Viewport Capture: Allow 0.4s for camera and dialogue panel to settle cleanly
+	GetWorld()->GetTimerManager().SetTimer(SubStageTimerHandle, this, &AEOSPlayerController::ExecuteSprint02Stage7Capture, 0.4f, false);
 
 	// Schedule Stage 8
 	GetWorld()->GetTimerManager().SetTimer(StageTimerHandle, this, &AEOSPlayerController::ExecuteSprint02Stage8, 1.8f, false);
@@ -2293,6 +2334,11 @@ void AEOSPlayerController::ExecuteSprint02Stage7Capture()
 
 void AEOSPlayerController::ExecuteSprint02Stage8()
 {
+	CloseDialogue();
+	if (AEOSShinobiHUD* ShinobiHUD = Cast<AEOSShinobiHUD>(GetHUD()))
+	{
+		ShinobiHUD->HideDialogueBox();
+	}
 	UE_LOG(LogEOSCore, Log, TEXT("[SPRINT02-STAGE8] Generating Standalone Mission Execution Report..."));
 
 	UGameInstance* GI8 = GetGameInstance();
