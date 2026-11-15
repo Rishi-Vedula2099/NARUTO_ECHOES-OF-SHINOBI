@@ -92,3 +92,4 @@ brain_plan_path = os.path.join(BRAIN_DIR, "EOS_MASTER_PRODUCTION_PLAN.md")
 with open(brain_plan_path, "w", encoding="utf-8") as f:
     f.write(master_text)
 print(f"Mirrored to brain artifact dir: {brain_plan_path}")
+

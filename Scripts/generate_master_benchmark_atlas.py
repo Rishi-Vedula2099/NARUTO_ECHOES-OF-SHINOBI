@@ -381,3 +381,4 @@ with open(brain_stage_atlas, "w", encoding="utf-8") as f:
     f.write(stage_atlas_content)
 
 print("ALL BENCHMARK ATLASES GENERATED SUCCESSFULLY!")
+

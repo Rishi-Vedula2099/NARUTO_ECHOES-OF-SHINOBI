@@ -325,3 +325,4 @@ if __name__ == "__main__":
     build_refined_residences()
     build_refined_hokage_monument()
     print("\nAll refined architectural & landmark assets generated successfully!")
+
