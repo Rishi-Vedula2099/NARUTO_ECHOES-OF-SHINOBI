@@ -107,7 +107,15 @@ The project is intentionally divided into domain documents instead of relying on
 ### Core V5.2 documents (Located in [`Concept/Understanding/`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/))
 - [`01_PRODUCT_SCOPE_AND_REQUIREMENTS.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/01_PRODUCT_SCOPE_AND_REQUIREMENTS.md)
 - [`02_PHASE_WISE_EXECUTION_PLAN.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/02_PHASE_WISE_EXECUTION_PLAN.md)
+- [`03_JUTSU_LEARNING_TRIALS_AND_ADVANCEMENT.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/03_JUTSU_LEARNING_TRIALS_AND_ADVANCEMENT.md)
 - [`04_GAME_MODES_AND_PLAYER_EXPERIENCES.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/04_GAME_MODES_AND_PLAYER_EXPERIENCES.md)
+- [`05_COMBAT_BALANCE_EXP_DAMAGE_SCORE_FORMULAS.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/05_COMBAT_BALANCE_EXP_DAMAGE_SCORE_FORMULAS.md)
+- [`06_CHARACTER_PROGRESSION_POWER_CURVE.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/06_CHARACTER_PROGRESSION_POWER_CURVE.md)
+- [`07_CHARACTER_FRAMEWORK_AND_DATA_ARCHITECTURE.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/07_CHARACTER_FRAMEWORK_AND_DATA_ARCHITECTURE.md)
+- [`08_RANK_TRAINING_AND_SAGE_PROGRESSION.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/08_RANK_TRAINING_AND_SAGE_PROGRESSION.md)
+- [`09_TAILED_BEAST_REMNANT_AND_JINCHURIKI_SYSTEM.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/09_TAILED_BEAST_REMNANT_AND_JINCHURIKI_SYSTEM.md)
+- [`10_ADAPTIVE_BOSS_MINIBOSS_MINION_AI.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/10_ADAPTIVE_BOSS_MINIBOSS_MINION_AI.md)
+- [`11_CHAPTER_ARC_STAGE_CONTENT_BIBLE.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/11_CHAPTER_ARC_STAGE_CONTENT_BIBLE.md)
 - [`12_TECHNICAL_AGENTIC_IDE_ARCHITECTURE.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/12_TECHNICAL_AGENTIC_IDE_ARCHITECTURE.md)
 - [`13_DATA_SCHEMA_AND_EXCEL_AUTHORING.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/13_DATA_SCHEMA_AND_EXCEL_AUTHORING.md)
 - [`19_EXCEL_TECHNICAL_AUTHORING_GUIDE_V5_2.md`](file:///c:/Projects/NARUTO_ECHOES-OF-SHINOBI/Concept/Understanding/19_EXCEL_TECHNICAL_AUTHORING_GUIDE_V5_2.md)
@@ -598,6 +606,162 @@ REPORT REMAINING TODOs
 
 ---
 
+## 41. PHASE 8 IMPLEMENTATION: WORLD EXPLORATION & INTERCONNECTED LANDS
+
+- **Subsystem**: `UEOSWorldSubsystem` (GameInstanceSubsystem) managing dense 2.5D/3D free-roam world traversal, district transitions, fast-travel waypoints, interactive lore props, dynamic weather/time-of-day variants, and story-state damage reflections.
+- **Coverage**: 32 fully authored zones across 13 regions:
+  - **Konohagakure (10 zones)**: Market District, Training Ground #7, Rooftop Highway, Forest of Death, Medical Hospital, Shinobi Academy, Hokage Tower & Monument, Memorial Stone, Root Underground, Modern Technological Konoha.
+  - **Land of Fire (3 zones)**: Fire Temple, Tanzaku Quarters & Castle Ruins, Great Naruto Bridge.
+  - **Land of Wind & Sunagakure (3 zones)**: Valley Gate, Adobe Rooftops & Kazekage Spire, Great Sand Dunes.
+  - **Land of Water & Kirigakure (3 zones)**: Canal District, Mist Forest & Silent Killing Swamps, Seven Swordsmen Training Coves.
+  - **Land of Lightning & Kumogakure (3 zones)**: Mountain Crags, Raikage Terrace, Valley of Clouds and Lightning.
+  - **Land of Earth & Iwagakure (2 zones)**: Stone Citadel, Granite Quarries & Canyons.
+  - **Amegakure (2 zones)**: Industrial Skyscraper Pavements, Pain's Sanctuary Tower.
+  - **Mystical, Dimensional & Historical Realms (6 zones)**: Mount Myōboku Toad Sanctuary, Valley of the End, Fourth Shinobi War Fronts, Kamui Dimension Void, Divine Tree Core & Roots, Eclipse Endgame Astral Realm.
+- **Story Archive & Lore Integration**: 32 Interactive Lore Props across 8 categories (`Memorial`, `Scroll`, `ClanRelic`, `TrainingMark`, `BrokenWeapon`, `EnvironmentalClue`, `FactionSymbol`, `ArchiveTrigger`) feeding directly into `UEOSStorySubsystem`.
+- **Automated Validation**: 7 dedicated test suites in `FEOSPhase8Tests` bringing total passing system suites to **55 / 55**.
+
+---
+
+## 42. PHASE 9 IMPLEMENTATION: GAME MODE FRAMEWORK & PLAYER EXPERIENCES
+
+- **Subsystem**: `UEOSGameModeSubsystem` (GameInstanceSubsystem) managing the unified mode lifecycle state machine, multi-channel scoring engine, idempotent reward pipeline, weekly seeded bounties, and adaptive boss rematch memories.
+- **Coverage**: 32 distinct game modes organized across 4 player-facing categories (+ supporting World layer):
+  - **STORY (4 Modes)**: Story Campaign (500 stages), Shinobi Chronicles (character side-stories), Legacy Archive, Motion Manga Presentation.
+  - **TRAINING (9 Modes)**: Free Training Arena, Genin Fundamentals, Chunin Tactical Combos, Jonin Advanced Mastery, Sage Mode Balance Trials, Jutsu Practice Arena, Chakra Control Precision Trials, Mentor Dojo Challenges, Tailed Beast Resonance Trials.
+  - **CHALLENGE (10 Modes)**: Shinobi Tower Floor Climb, Survival Enemy Waves, Sequential Boss Rush, Adaptive Boss Rematch Memory, Time Trial Speedrun, Ninja Traversal Relay, Team Synergy Trials, Flawless Perfect Mission, Rogue Mission Board, Dimensional Rift Alternate Trial.
+  - **LIVE (5 Modes)**: Weekly Seeded Bounty Hunt (Thursday 00:00 UTC), Limited Character Release Events, Limited Character Test Trials, Village Invasion Defense, Rotating Condition Challenges.
+  - **WORLD (4 Modes)**: Free-Roam World Exploration (32 zones), Regional Expeditions & Extractions, Hidden Lore Scroll Hunt, Dynamic World Events.
+- **Scoring & Rewards**: Multi-channel formula ($Base + Objectives + Combat + Time - Damage Penalty$) with performance grades (S, A, B, C) and strict idempotency ensuring zero duplicate first-clear rewards on retries/reconnects.
+- **Weekly Bounties & Adaptive Rematches**: Fully deterministic Thursday 00:00 UTC resets (e.g., Zabuza Mist Density modifier) and Phase 6 adaptive boss memory profile integration.
+- **Automated Validation**: 8 dedicated test suites in `FEOSPhase9Tests` bringing total passing system suites to **63 / 63**.
+
+---
+
+## 43. PHASE 10 IMPLEMENTATION: GACHA, SUMMONS, EVENTS, WEEKLY BOUNTIES & LIVEOPS
+
+- **Subsystems**:
+  - `UEOSGachaSubsystem`: Reusable runtime GameInstanceSubsystem managing Banner registries, Summon Pools, 3★/4★/5★ Rarity weights, deterministic Single & Multi (10x) summons, Soft & Hard Pity counters, atomic currency reservations, and duplicate shard conversions.
+  - `UEOSLiveOpsSubsystem`: Reusable runtime GameInstanceSubsystem orchestrating multi-phase Limited Events, Event Currency shops with strict purchase caps, configurable weekly bounty rotations (Thursday 00:00 UTC default), and world-state disturbances.
+- **Acquisition vs Progression Boundary**:
+  - Summoning is strictly an acquisition layer yielding acquisition results (`CharacterID`, `EraID`, `FormID`, `Rarity`, `Timestamp`).
+  - Character stats, progression curves, rank advancement, Jutsu hand-sign trials, and combat damage scaling remain exclusively governed by Phases 2–5.
+  - Summons only contain characters and character/era variants—random gear and Jutsu are NEVER gated inside gacha pools.
+- **Rarity Ecosystem**:
+  - `RARITY_3` (Common Shinobi, 85.0% weight): Authentic village ecosystem (ANBU Trackers, Konoha Chūnin/Jōnin, Iruka, Ebisu, Kotetsu, Izumo, Suna Scouts, Kiri Mist Trackers). Duplicate = 10 Shards + 500 Ryo.
+  - `RARITY_4` (Elite Shinobi, 12.0% weight): Kakashi, Guy, Asuma, Kurenai, Neji, Rock Lee. Duplicate = 30 Shards + 5 Awakening Insignias.
+  - `RARITY_5` (Legendary Shinobi, 3.0% weight): Sage Naruto, MS Sasuke, Masked Obito, Juubi Madara, Minato, Itachi, Pain. Duplicate = 100 Shards + 20 Awakening Insignias + 1 Bond Token.
+- **Pity & Guarantee Engine**:
+  - Soft Pity starting at pull 60 (+6.0% 5★ probability per pull).
+  - Hard Pity guaranteeing a 5★ acquisition at pull 80.
+  - 50/50 Featured Rule with guaranteed featured unit on next 5★ if non-featured unit obtained.
+- **4 Planned Major Event Families**:
+  - `EVENT_OBITO` ("Mask of the Void"): 4-phase progression, Kamui world disturbance above Konoha, Masked Obito adaptive AI boss encounter, and exclusive Motion Manga *"Behind the Mask"*.
+  - `EVENT_JUUBI_MADARA` ("The Celestial Awakening"): Ten-Tails pressure, Limbo clone decoys, adaptive boss rematch.
+  - `EVENT_INDRA` ("The Pure Spark of Lightning"): Precision ocular combat, lightning style Susanoo trials.
+  - `EVENT_ASHURA` ("The Inherited Will of Fire"): Six Paths team synergy and supportive chakra mastery gauntlet.
+- **Configurable Weekly Bounty Reset**:
+  - Defined entirely in authorable data (`FEOSBountyScheduleConfig` with `ResetDay = Thursday`, `ResetTime = 00:00:00`, `Timezone = UTC`).
+  - Dynamic backend/LiveOps reconfigurability without hardcoded C++ gameplay rules.
+  - Cross-mode objective attachment (Story, Survival, Shinobi Tower) tracking combat telemetry (dodges, ritual interruptions, hazard avoidance) with idempotent reward claiming.
+- **Automated Validation**: 10 dedicated test suites in `FEOSPhase10Tests` bringing total passing system suites to **73 / 73**.
+
+---
+
+## 44. PHASE 11 IMPLEMENTATION: GEAR, BONDS, SHINOBI INTEL & COLLECTION
+
+- **Subsystems**:
+  - `UEOSGearSubsystem`: Reusable runtime GameInstanceSubsystem managing Weapons (Swords, Blades, Shuriken, Kunai, Ninja Tools), Artifacts (Sage, Tailed Beast, Chakra, Defensive Relics), Equipment (Headband, Armor, Boots), deterministic level enhancement, 5-tier breakthrough advancement, dynamic multi-piece Set Bonuses (e.g. Uchiha Legacy, Will of Fire), and Character Build Loadout snapshots.
+  - `UEOSBondSubsystem`: Reusable runtime GameInstanceSubsystem tracking character relationship bonds across authentic classifications (`Teammate`, `MasterStudent`, `Family`, `Rival`, `HistoricalConnection`), 5-tier bond levels, contextual combat dialogue triggers (`MissionStart`, `LowHP`, `CharacterSwap`, `UltimateCombo`), and deployment Team Synergy buffs.
+  - `UEOSShinobiIntelSubsystem`: Reusable runtime GameInstanceSubsystem managing the encyclopedic Shinobi Knowledge Graph, cross-linking characters, clans, jutsus, and locations. Connects to Phase 6 Adaptive AI to log player-observed boss attack patterns, weaknesses, and counter opportunities without leaking raw AI telemetry.
+  - `UEOSCollectionSubsystem`: Reusable runtime GameInstanceSubsystem serving as the player's permanent Shinobi Archive, aggregating completion metrics across 11 discrete categories (Characters, Forms, Jutsu, Weapons, Artifacts, Gear Sets, Lore, Enemies, Bosses, World Locations, Motion Manga) and awarding Account Profile milestones.
+- **Strict Data Ownership Boundaries**:
+  - Gear subsystem governs item stats, tier advancements, and set bonuses; it does NOT rewrite base character attributes or GAS combat calculations.
+  - Intel observes and catalogs discoveries; it does NOT alter enemy encounter difficulty.
+  - Collection aggregates references (`Owned` vs `Discovered` vs `Unlocked` vs `Mastered`) without duplicating source-of-truth gameplay data.
+- **Automated Validation**: 12 dedicated test suites in `FEOSPhase11Tests` bringing total passing system suites to **85 / 85**.
+
+---
+
+## 45. PHASE 12 IMPLEMENTATION: NARRATIVE PRESENTATION, DIALOGUE, OPENING UI & 2.5D MOTION MANGA
+
+- **Subsystems**:
+  - `UEOSNarrativeSubsystem`: Reusable runtime GameInstanceSubsystem orchestrating the post-mission narrative state machine (24 states), input handoff, staged HUD fading, audio crossfades, idempotent reward presentations, atomic world-state commits, and crash recovery.
+  - `UEOSMotionMangaSubsystem`: Reusable runtime GameInstanceSubsystem managing multi-layer 2.5D Motion Manga panel sequencing, parallax offset math, camera motion profiles (ZoomIn, ZoomOut, PanLeft, PanRight, Impact, DramaticHold), panel streaming (preload $N+1$ / release $N-1$), dialogue caption overlays, and missing asset fallbacks.
+- **Master Post-Mission Narrative Pipeline**:
+  ```
+  MISSION COMPLETE
+         ↓
+  BOSS DEFEATED (Combat lock, defeat animation, sting)
+         ↓
+  COMBAT LOCK / INPUT TRANSITION (PreNarrativeInputContext saved)
+         ↓
+  HUD FADES (Configurable profile: Boss → Objective → Skills → Minimap → Full HUD hidden)
+         ↓
+  MUSIC TRANSITION (Combat Track → Stinger → Narrative Music)
+         ↓
+  NARRATIVE HANDOFF / MOTION MANGA START
+         ↓
+  PANEL SEQUENCING / DIALOGUE (Parallax, camera profiles, voice hooks, localized captions)
+         ↓
+  FINAL PANEL (Emotional conclusion, archive thumbnail, hold duration)
+         ↓
+  ARC / CHAPTER COMPLETE (Banner, completion stats, next arc unlock)
+         ↓
+  REWARD PRESENTATION (EXP, Ryo, items, lore; protected from duplicate grant)
+         ↓
+  STORY ARCHIVE UPDATE (Motion Manga, chapters, boss memories persistent entry)
+         ↓
+  WORLD STATE COMMIT (Transaction-safe state delta applied exactly once)
+         ↓
+  PLAYER RETURNS TO GAME (Input context restored)
+  ```
+- **2.5D Motion Manga Layer Architecture**:
+  - Treats user manga panels as dynamic narrative assets structured across discrete depth layers:
+    - **Background Layer** (Depth Ratio = 0.10)
+    - **Midground / Environment** (Depth Ratio = 0.25)
+    - **Character Cutouts** (Depth Ratio = 0.50)
+    - **Foreground Elements** (Depth Ratio = 0.75)
+    - **Chakra / Particle VFX** (Depth Ratio = 1.00)
+  - Camera scale and offset evaluations adjust dynamically for normal and Reduced Motion accessibility modes.
+- **Dialogue & Speaker Resolution**:
+  - Decoupled from hardcoded text widgets: `SpeakerID` dynamically queries display names, titles, and emotional portrait variants (`DETERMINED`, `SORROW`, `SOLEMN`, `REDEMPTION`, `TRIUMPH`).
+  - Strict localization discipline utilizing deterministic keys (`LOC_A01_C04_D001`).
+- **Transaction Safety & Replay Idempotency**:
+  - `FEOSNarrativeTransaction` manages execution flags (`bStageResultLocked`, `bRewardGranted`, `bArchiveCommitted`, `bWorldStateCommitted`, `bCompleted`).
+  - Stage replays from the Story Archive or stage select strictly suppress duplicate stage rewards and duplicate world-state mutations.
+  - Crash recovery allows resumed execution from the exact uncommitted step.
+- **Automated Validation**: 12 dedicated test suites in `FEOSPhase12Tests` bringing total passing system suites to **97 / 97 (100%)**.
+
+---
+
+## 46. PHASE 13 IMPLEMENTATION: UI, UX, MENU, HUD & PLAYER EXPERIENCE
+
+- **Subsystems**:
+  - `UEOSUISubsystem`: Reusable runtime GameInstanceSubsystem managing the central screen registry (21+ primary game screens), 10-layer compositor hierarchy, navigation stack, modal dialogs, cursor feedback styling, and scalable performance presets (GTX 1650).
+  - `UEOSNotificationSubsystem`: Reusable runtime GameInstanceSubsystem orchestrating system alerts, event badges (`NEW`, `UNLOCKED`, `UPGRADE_READY`), and deep-link routing directly from alerts to target UI screens.
+- **Strict Presentation Boundary**:
+  - The UI layer acts exclusively as an interactive presentation client over the authoritative gameplay systems built across Phases 1–12 (Progression, GAS Combat, Jutsu Trials, Sage/Tailed Beast, Adaptive AI, Story, World, Game Modes, Gacha, Meta-Gear, Bonds, Collection, Narrative).
+  - The UI layer **never** independently calculates damage, XP gain, gacha odds, pity counters, gear stats, bond progression, or world deltas.
+- **10-Layer Compositor Hierarchy**:
+  - Eliminates Z-fighting and overlapping input bugs across:
+    `Background` (0) → `World` (10) → `HUD` (20) → `Screen` (30) → `Modal` (40) → `Popup` (50) → `Notification` (60) → `Tooltip` (70) → `Tutorial` (80) → `System` (90).
+- **Navigation Stack & Backflow Discipline**:
+  - Deterministic push/pop stack with snapshot history (`FEOSUINavigationEntry`), restoring transient scroll positions, element focus, and gamepad/keyboard routing on screen pop.
+  - Modals block background inputs while active and cleanly release focus upon dismissal.
+- **Reactive ViewModel Architecture**:
+  - `FEOSCombatHUDViewModel`: Health, Chakra, Substitution stocks, radial Jutsu cooldowns, ultimate meter, combo counter, party switch states.
+  - `FEOSBossHUDViewModel`: Segmented multi-phase health bars, posture/stagger gauges, and stagger QTE prompts.
+  - `FEOSCharacterDetailViewModel`: Data-bound formula display showing base, level, jutsu, gear, and bond components of the authoritative total power formula.
+  - `FEOSGearComparisonViewModel`: Side-by-side stat delta (+/- diffs) and 4/4 set bonus activation previews.
+- **Scalability & Accessibility**:
+  - Optimized presets targeting smooth 60 FPS on GTX 1650 hardware (`bPerformanceModeGTX1650`), scalable UI factors (100% to 175%), Reduced Motion, Reduced Flash, and Color Assistance modes.
+- **Automated Validation**: 12 dedicated test suites in `FEOSPhase13Tests` bringing total passing system suites to **109 / 109 (100%)**.
+
+---
+
 ### FINAL STATUS
 
-**NARUTO: ECHOES OF SHINOBI V5.2.1** is the current consolidated planning state represented by this `README.md`.
+**NARUTO: ECHOES OF SHINOBI V5.4.0** is the current consolidated planning state represented by this `README.md`.
+
+

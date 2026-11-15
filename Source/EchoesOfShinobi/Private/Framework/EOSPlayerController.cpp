@@ -1619,7 +1619,7 @@ void AEOSPlayerController::ExecuteSprint02Stage1()
 
 	// Align camera down central avenue toward Hokage Monument (~27% screen height composition, >=15% bottom clearance)
 	ControlledPawn->SetActorLocation(FVector(0.0f, 260.0f, 100.0f));
-	SetControlRotation(FRotator(3.5f, 90.0f, 0.0f));
+	SetControlRotation(FRotator(7.2f, 90.0f, 0.0f));
 	if (AEOSCharacterBase* Shinobi = Cast<AEOSCharacterBase>(ControlledPawn))
 	{
 		Shinobi->SetCameraMode(EEOSCameraMode::Exploration);
@@ -2239,15 +2239,15 @@ void AEOSPlayerController::ExecuteSprint02Stage7()
 	if (ControlledPawn)
 	{
 		ControlledPawn->SetActorLocation(PlayerTurnInLoc);
-		SetControlRotation(FRotator(3.0f, 72.0f, 0.0f));
+		SetControlRotation(FRotator(5.0f, 72.0f, 0.0f));
 		if (AEOSCharacterBase* Shinobi = Cast<AEOSCharacterBase>(ControlledPawn))
 		{
 			Shinobi->SetCameraMode(EEOSCameraMode::Dialogue);
 			if (Shinobi->CameraBoom)
 			{
 				Shinobi->CameraBoom->bEnableCameraLag = false;
-				Shinobi->CameraBoom->TargetArmLength = 320.0f;
-				Shinobi->CameraBoom->SocketOffset = FVector(0.0f, -30.0f, 45.0f);
+				Shinobi->CameraBoom->TargetArmLength = 360.0f;
+				Shinobi->CameraBoom->SocketOffset = FVector(0.0f, -30.0f, 60.0f);
 			}
 		}
 	}

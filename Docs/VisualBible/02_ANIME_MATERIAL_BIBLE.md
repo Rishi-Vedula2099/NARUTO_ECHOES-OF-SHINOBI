@@ -1,120 +1,87 @@
 # NARUTO: ECHOES OF SHINOBI
 # 02 — ANIME MATERIAL BIBLE
-## *Authoritative Material System Specification*
+## *Authoritative Material System Specification (Revision 2)*
+**Project:** NARUTO: ECHOES OF SHINOBI (Unreal Engine 5.8)  
+**Document ID:** `VBI-MAT-002-REV2`  
+**Master Shaders:** `M_AnimeCel_Master` (`/Game/Materials/Master/M_AnimeCel_Master`), `M_Anime_Outline` (`/Game/Materials/Master/M_Anime_Outline`)
 
 ---
 
-## Core Principle
+## 1. CORE ARCHITECTURAL PRINCIPLE
 
-One unified anime material framework for the entire project. Do NOT create random material graphs per character or per world.
+A master material system must **never treat skin, hair, cloth, metal, wood, stone, foliage, and chakra VFX as if they are one surface type**. 
 
----
-
-## Master Material
-
-**Asset:** `M_AnimeCel_Master` (`/Game/Materials/Master/M_AnimeCel_Master`)
-
-### Required Material Characteristics
-- Controlled 2-3 band cel shading
-- Soft gradient transition between bands (not hard-step)
-- Anime shadow color (warm shadows, never pure black)
-- Skin sub-surface approximation (warm undertone)
-- Hair anisotropic highlight band
-- Cloth soft diffuse with fold shadow
-- Metal controlled specular + rim
-- Wood painterly grain texture
-- Stone weathered painterly surface
-- Controlled Fresnel/rim lighting
-- Controlled specular highlights
-- Controlled emissive (for jutsu/chakra only)
-- Optional outline solution (inverted hull or post-process)
+While all materials participate in the project's unified Stylized 3D Anime aesthetic, each material family requires a dedicated **Shading Profile** with distinct light-banding mathematical formulas, specular responses, normal interactions, and shadow floor clamps.
 
 ---
 
-## Required Material Instances
+## 2. SURFACE-SPECIFIC SHADING PROFILES
 
-| Material Instance | Purpose | Location |
-|---|---|---|
-| `MI_AnimeSkin` | Character skin shading | `/Game/Materials/Characters/` |
-| `MI_AnimeHair` | Character hair shading (anisotropic) | `/Game/Materials/Characters/` |
-| `MI_AnimeCloth` | Clothing, fabric, bandages | `/Game/Materials/Characters/` |
-| `MI_AnimeMetal` | Headbands, kunai, armor plates | `/Game/Materials/Characters/` |
-| `MI_AnimeWood` | Building timber, shop walls, poles | `/Game/Materials/Environment/` |
-| `MI_AnimeStone` | Cobblestone, walls, monument | `/Game/Materials/Environment/` |
-| `MI_AnimeRoof` | Clay/ceramic roof tiles | `/Game/Materials/Environment/` |
-| `MI_AnimeFoliage` | Trees, shrubs, grass | `/Game/Materials/Environment/` |
-| `MI_AnimeGround` | Dirt paths, roads, sidewalks | `/Game/Materials/Environment/` |
-| `MI_AnimeJutsu` | Chakra effects, jutsu VFX | `/Game/Materials/VFX/` |
-| `MI_AnimeOutline` | Character/object outline | `/Game/Materials/PostProcess/` |
-| `MI_AnimeWater` | Rivers, ponds, rain | `/Game/Materials/Environment/` |
+```
+M_AnimeCel_Master ARCHITECTURE
+│
+├── PROFILE 0: ANIME SKIN (Subsurface Warmth + Soft 2-Band Cel Ramp)
+├── PROFILE 1: ANIME HAIR (Anisotropic Halo Highlight + Crisp Cel Split)
+├── PROFILE 2: ANIME CLOTH (Micro-Velvet Sheen + Stepped Fold Shadows)
+├── PROFILE 3: ANIME METAL (Sharp Specular Highlight + Stepped Cel Reflections)
+├── PROFILE 4: ANIME EYES & CORNEA (High-Gloss Parallax + Catchlight Response)
+├── PROFILE 5: PAINTERLY ENVIRONMENT (Wood, Stone, Clay Tiles + AO Bleed)
+└── PROFILE 6: CHAKRA & JUTSU (Flow-Mapped Distortion + Controlled Emissive)
+```
+
+### Profile 0: Anime Skin (`MI_Naruto_Skin`)
+* **Cel Band Formula:**
+  $$\text{DiffuseFactor} = \text{saturate}\left(\frac{\mathbf{N} \cdot \mathbf{L} - \text{ShadowBias}}{\text{ShadowSoftness}}\right)$$
+  $$\text{FinalDiffuse} = \text{lerp}(\text{ShadowColor}, \text{BaseColor}, \text{DiffuseFactor})$$
+* **Shadow Floor Clamp:** Minimum luminance $\ge 0.20$ (peach/amber undertone `#E0A985`). Crushed black shadows on skin are strictly prohibited.
+* **Subsurface Warmth:** A warm crimson/amber fringe is injected along the shadow terminator ($\mathbf{N} \cdot \mathbf{L} \approx \text{ShadowBias}$) to simulate light scattering through juvenile epidermis.
+* **Roughness & Specular:** Roughness = $0.65$, Specular = $0.08$. Zero metallic. No harsh rim light (RimIntensity $\le 0.15$).
+
+### Profile 1: Anime Hair (`MI_Naruto_Hair`)
+* **Cel Band Formula:** Sharp 2-band step with minimal transition width ($\text{ShadowSoftness} = 0.05$).
+* **Anisotropic Hair Highlight (Angelic Halo / 天使の輪):**
+  $$\text{HairSpecular} = \left(\sin(\mathbf{T} \cdot \mathbf{H})\right)^{\text{SpecularPower}} \times \text{SpecularIntensity}$$
+  Calculated using tangent vectors ($\mathbf{T}$) aligned along hair clump growth directions, producing a horizontal highlight ring across the blonde crown.
+* **Shadow Floor:** Golden amber `#E5A800` (multiplier $0.68\times$).
+* **Roughness & Specular:** Roughness = $0.40$, Specular = $0.35$. Controlled golden rim light.
+
+### Profile 2: Anime Cloth & Bandages (`MI_Naruto_Tracksuit`, `MI_Naruto_Collar`, `MI_Naruto_Navy`)
+* **Cel Band Formula:** Stepped 2-band response with broad shadow coverage to emphasize fabric folds.
+* **Micro-Velvet Sheen:** Restrained Fresnel falloff tinted to cloth lit color to simulate fabric weave fuzz without washing out dark tones.
+* **Shadow Floor:**
+  - Vibrant Orange Bodice: Deep burnt orange `#D65A00` ($0.65\times$).
+  - Midnight Navy Yokes: Dark indigo `#070D14` ($0.60\times$, never pure black `#000000`).
+  - Fleece Collar: Warm shearling `#D8D2B4` ($0.75\times$).
+* **Roughness & Specular:** Roughness = $0.55 – 0.85$, Specular = $0.05 – 0.15$. Zero metallic.
+
+### Profile 3: Anime Metal & Plate (`MI_Naruto_Metal`)
+* **Cel Band Formula:** High-contrast 3-band stepped response.
+* **Specular Behavior:** Blinn-Phong specular with high exponent ($\text{Power} = 64.0$, $\text{Intensity} = 0.80$).
+* **Roughness & Metallic:** Roughness = $0.25$, Metallic = $0.85$.
+* **Shadow Floor:** Cool slate gray `#4A5568` ($0.50\times$).
+* **Engraving Normal Integration:** Normal map depth $= 1.0$ for the stamped Leaf emblem and corner rivet domes.
+
+### Profile 4: Anime Eyes & Cornea (`MI_Naruto_Eyes`)
+* **Rendering Method:** Unlit or Semi-Lit emissive blend.
+* **Iris Depth:** Deep cyan-to-navy gradient with pupil centered.
+* **Catchlights:** Dual fixed white specular dots located at top-left quadrant ($10:30$ clock position) unaffected by sun movement to preserve anime expression.
+* **Roughness:** $0.05$, Specular = $1.00$.
+
+### Profile 5: Painterly Environment (Wood, Stone, Clay Tiles)
+* **Diffuse Formula:** Painterly brushed albedo texture blended with soft-stepped ambient occlusion.
+* **Shadow Color:** Warm violet-slate for architectural timber; cool moss-tinted gray for stone masonry.
+* **Roughness:** $0.75 – 0.90$, Specular = $0.05$.
+
+### Profile 6: Chakra & Jutsu VFX (`MI_AnimeJutsu`)
+* **Material Domain:** Translucent / Additive.
+* **Distortion:** Dynamic UV flow-map with scrolling Perlin noise.
+* **Emissive Control:** Core luminance $2.5 – 4.0\text{ cd/m}^2$, soft outer fringe falloff, zero bloom blowout.
 
 ---
 
-## Material Parameters (Exposed)
+## 3. STRICT PROHIBITIONS & ANTI-BURNOUT RULES
 
-### Common Parameters (All Instances)
-```
-BaseColor               : Texture2D
-ShadowColor             : LinearColor (default: warm purple-brown)
-ShadowBias              : Float (0.0 - 1.0, controls cel transition)
-ShadowSoftness          : Float (0.0 - 1.0, gradient vs hard-step)
-RimLightIntensity       : Float (0.0 - 2.0)
-RimLightColor           : LinearColor (default: warm white)
-RimLightPower           : Float (1.0 - 8.0)
-EmissiveIntensity       : Float (0.0 - 5.0, default 0)
-EmissiveColor           : LinearColor
-SpecularIntensity       : Float (0.0 - 1.0)
-Roughness               : Float (0.0 - 1.0)
-NormalMap               : Texture2D (optional)
-```
-
-### Skin-Specific
-```
-SubsurfaceWarmth        : Float (0.0 - 1.0)
-SkinToneMultiplier      : LinearColor
-```
-
-### Hair-Specific
-```
-AnisotropicDirection    : Float
-AnisotropicIntensity    : Float
-HairHighlightColor      : LinearColor
-```
-
-### Foliage-Specific
-```
-WindStrength            : Float
-SubsurfaceScattering    : Float
-LeafTranslucency       : Float
-```
-
----
-
-## Lighting Response Requirements
-
-Materials must remain readable under ALL conditions:
-
-| Condition | Response |
-|---|---|
-| DAY (warm golden sun) | Full color, clear shadows, bright |
-| SUNSET (warm orange) | Warmer tones, longer shadows |
-| NIGHT (cool blue moonlight) | Desaturated but readable, no pitch black |
-| RAIN (diffuse overcast) | Wet specular, muted colors, still readable |
-| FOG (atmospheric) | Depth fade, not washed out |
-| COMBAT (dynamic lights) | Hit flashes don't blow out materials |
-| JUTSU (chakra glow) | Emissive doesn't overpower base colors |
-| BOSS ARENA (dramatic) | Enhanced contrast, still readable |
-
----
-
-## Material DO NOTs
-
-- DO NOT use default UE4/5 lit material as production
-- DO NOT use checkerboard texture as final material
-- DO NOT use pure white (1,1,1) as base color
-- DO NOT use pure black (0,0,0) as shadow color
-- DO NOT use emissive > 5.0 on character materials
-- DO NOT use metalness = 1.0 on organic surfaces
-- DO NOT use roughness = 0.0 on any surface
-- DO NOT create per-character material graphs (use instances)
-- DO NOT compensate for missing textures with emissive
+1. **No Fresnel-to-Emissive Hacks:** Never connect a Fresnel node to the Emissive Color pin to brighten an untextured or dark mesh. This causes the character to glow like a ghost in shadows and washes out anime colors.
+2. **No Pure Black Shadows:** All shadow floors must enforce a minimum luminance $\ge 0.15$ ($\ge 0.20$ on skin).
+3. **No Blinding Emissive Overexposure:** Emissive intensity on characters is strictly restricted to active Jutsu/Chakra states ($0.0$ during normal gameplay).
+4. **No Uncalibrated Auto-Exposure Compensation:** Materials must be tuned to physical daylight ($5400\text{K}$, $75,000\text{ Lux}$, EV $9.5 – 10.0$).
